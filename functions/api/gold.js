@@ -1,16 +1,22 @@
 
 export async function onRequest() {
   try {
-    const response = await fetch("https://api.dharun.dev/v1/bullion", {
-      headers: { Accept: "application/json" }
-    });
+    const [bullionResponse, xauResponse, fxResponse] =
+      await Promise.allSettled([
+        fetch("https://api.dharun.dev/v1/bullion"),
+        fetch("https://api.gold-api.com/price/XAU"),
+        fetch("https://api.frankfurter.dev/v2/rate/USD/INR")
+      ]);
 
-    if (!response.ok) {
-      throw new Error("Gold API request failed");
+    if (
+      bullionResponse.status !== "fulfilled" ||
+      !bullionResponse.value.ok
+    ) {
+      throw new Error("India gold API unavailable");
     }
 
-    const result = await response.json();
-    const rates = result.data?.rates ?? result.rates ?? [];
+    const bullion = await bullionResponse.value.json();
+    const rates = bullion.data?.rates ?? bullion.rates ?? [];
 
     const gold22 = rates.find(
       r => r.metal === "gold" && r.karat === "22K"
@@ -25,23 +31,58 @@ export async function onRequest() {
     );
 
     if (!gold22 || !gold24 || !silver) {
-      throw new Error("Required gold or silver rates unavailable");
+      throw new Error("India gold rates unavailable");
+    }
+
+    let xauUsd = null;
+    let xauUpdatedAt = null;
+    let usdInr = null;
+    let fxDate = null;
+
+    if (
+      xauResponse.status === "fulfilled" &&
+      xauResponse.value.ok
+    ) {
+      const xau = await xauResponse.value.json();
+
+      if (Number.isFinite(Number(xau.price))) {
+        xauUsd = Number(xau.price);
+        xauUpdatedAt = xau.updatedAt ?? null;
+      }
+    }
+
+    if (
+      fxResponse.status === "fulfilled" &&
+      fxResponse.value.ok
+    ) {
+      const fx = await fxResponse.value.json();
+
+      if (Number.isFinite(Number(fx.rate))) {
+        usdInr = Number(fx.rate);
+        fxDate = fx.date ?? null;
+      }
     }
 
     return new Response(JSON.stringify({
       project: "SNP GOLD ANALYSISR",
       status: "API_CONNECTED",
-      source: "IBJA benchmark via India API",
+      source: {
+        indiaGold: "IBJA benchmark via India API",
+        internationalGold: "Gold API",
+        currency: "Frankfurter"
+      },
       live: false,
-      date: result.data?.date ?? null,
+      date: bullion.data?.date ?? null,
       session: "PM",
       data: {
         gold22: Number(gold22.perGram),
         gold24: Number(gold24.perGram),
         silver: Number(silver.perGram),
         gold22Pavan: Number(gold22.perGram) * 8,
-        xauUsd: null,
-        usdInr: null
+        xauUsd,
+        xauUpdatedAt,
+        usdInr,
+        fxDate
       }
     }), {
       headers: {
@@ -58,7 +99,10 @@ export async function onRequest() {
       live: false
     }), {
       status: 502,
-      headers: { "Content-Type": "application/json" }
+      headers: {
+        "Content-Type": "application/json",
+        "Cache-Control": "no-store"
+      }
     });
   }
-      }
+}

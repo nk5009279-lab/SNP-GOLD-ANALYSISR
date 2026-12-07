@@ -83,61 +83,168 @@ footer{text-align:center;padding:30px;color:var(--muted);font-size:12px}
 </main>
 <footer>SNP GOLD ANALYSISR © 2026<br>Educational analysis only. Not financial advice.</footer>
 
+<
 <script>
-let tamil=false;
-let currentPeriod='12 Hours';
+let tamil = false;
+let currentPeriod = "12 Hours";
+let goldData = null;
 
-function toggleTheme(){
- document.body.classList.toggle('light');
- document.getElementById('theme').textContent=
- document.body.classList.contains('light')?'🌙':'☀️';
+function formatPrice(value) {
+  return "₹" + Number(value).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
 }
 
-function toggleLanguage(){
- tamil=!tamil;
- document.getElementById('lang').textContent=tamil?'English':'தமிழ்';
- document.getElementById('heading').textContent=tamil?'தங்க சந்தை Dashboard':'Gold Market Dashboard';
- document.getElementById('location').textContent=tamil?'சேலம், தமிழ்நாடு, இந்தியா':'Salem, Tamil Nadu, India';
- document.getElementById('prediction').textContent=tamil?'AI தங்க விலை கணிப்பு':'AI Gold Prediction';
- document.getElementById('selected').textContent=(tamil?'தேர்ந்தெடுத்த காலம்: ':'Selected period: ')+currentPeriod;
- document.getElementById('explain').textContent=tamil?'சரிபார்க்கப்பட்ட சந்தைத் தரவு கிடைத்த பிறகு கணிப்பு செயல்படுத்தப்படும்.':'Predictions will be enabled after verified market data is available.';
+function toggleTheme() {
+  document.body.classList.toggle("light");
+  document.getElementById("theme").textContent =
+    document.body.classList.contains("light") ? "🌙" : "☀️";
 }
 
-function choosePeriod(btn,period){
- currentPeriod=period;
- document.querySelectorAll('.period button').forEach(b=>b.classList.remove('active'));
- btn.classList.add('active');
- document.getElementById('selected').textContent=(tamil?'தேர்ந்தெடுத்த காலம்: ':'Selected period: ')+period;
+function toggleLanguage() {
+  tamil = !tamil;
+
+  document.getElementById("lang").textContent =
+    tamil ? "English" : "தமிழ்";
+
+  document.getElementById("heading").textContent =
+    tamil ? "தங்க சந்தை Dashboard" : "Gold Market Dashboard";
+
+  document.getElementById("location").textContent =
+    tamil ? "சேலம், தமிழ்நாடு, இந்தியா" : "Salem, Tamil Nadu, India";
+
+  document.getElementById("gold22").textContent =
+    tamil ? "இந்திய தங்கம் · 22K / 1 கிராம்" : "India Gold · 22K / 1g";
+
+  document.getElementById("gold24").textContent =
+    tamil ? "இந்திய தங்கம் · 24K / 1 கிராம்" : "India Gold · 24K / 1g";
+
+  document.getElementById("silver").textContent =
+    tamil ? "வெள்ளி · 1 கிராம்" : "Silver · 1g";
+
+  document.getElementById("prediction").textContent =
+    tamil ? "AI தங்க விலை கணிப்பு" : "AI Gold Prediction";
+
+  document.getElementById("markets").textContent =
+    tamil ? "சந்தை பகுப்பாய்வு" : "Market Analysis";
+
+  document.getElementById("disclaimer").textContent =
+    tamil ? "கல்வி நோக்கத்திற்கான பகுப்பாய்வு மட்டுமே. நிதி ஆலோசனை அல்ல."
+    : "Educational analysis only. Not financial advice.";
+
+  document.getElementById("explain").textContent =
+    tamil
+    ? "சரிபார்க்கப்பட்ட சந்தைத் தரவு மற்றும் பகுப்பாய்வு சேவைகளை இணைத்த பிறகு கணிப்பு செயல்படுத்தப்படும்."
+    : "AI prediction will be enabled after connecting verified market data and analysis services.";
+
+  document.getElementById("selected").textContent =
+    (tamil ? "தேர்ந்தெடுத்த காலம்: " : "Selected period: ") + currentPeriod;
+
+  updateStatus();
 }
 
-async function loadMarketData(){
- const status=document.getElementById('status');
- try{
-  const response=await fetch('/api/gold',{cache:'no-store'});
-  if(!response.ok) throw new Error('Backend request failed');
-  const data=await response.json();
-  status.textContent=data.live?'LIVE DATA CONNECTED':'BACKEND CONNECTED · DATA NOT LIVE';
+function updateStatus() {
+  const status = document.getElementById("status");
 
-  if(data.gold22) document.getElementById('gold22').textContent='₹'+Number(data.gold22).toLocaleString('en-IN');
-  if(data.gold24) document.getElementById('gold24').textContent='₹'+Number(data.gold24).toLocaleString('en-IN');
-  if(data.silver) document.getElementById('silver').textContent='₹'+Number(data.silver).toLocaleString('en-IN');
-  if(data.gold22) document.getElementById('pavun').textContent='₹'+(Number(data.gold22)*8).toLocaleString('en-IN');
-  if(data.xauUsd) document.getElementById('xau').textContent='$'+data.xauUsd;
-  if(data.usdInr) document.getElementById('usd').textContent='₹'+data.usdInr;
-
-  if(data.live){
-   document.getElementById('source22').textContent='Live source';
-  }else{
-   document.getElementById('signal').textContent='WAITING FOR VERIFIED DATA';
+  if (goldData) {
+    status.textContent = tamil
+      ? "IBJA அடிப்படை விலை · நேரடி விலை அல்ல"
+      : "IBJA BENCHMARK · NOT LIVE";
+  } else {
+    status.textContent = tamil
+      ? "தரவு ஏற்றப்படுகிறது..."
+      : "LOADING GOLD DATA...";
   }
- }catch(error){
-  status.textContent='BACKEND CONNECTION ERROR';
-  document.getElementById('signal').textContent='DATA NOT AVAILABLE';
- }
 }
 
-loadMarketData();
-setInterval(loadMarketData,60000);
+async function fetchGoldData() {
+  const status = document.getElementById("status");
+
+  try {
+    const response = await fetch("/api/gold", {
+      cache: "no-store"
+    });
+
+    if (!response.ok) {
+      throw new Error("API connection failed");
+    }
+
+    const result = await response.json();
+
+    if (
+      result.status !== "API_CONNECTED" ||
+      !result.data ||
+      !Number.isFinite(Number(result.data.gold22)) ||
+      !Number.isFinite(Number(result.data.gold24)) ||
+      !Number.isFinite(Number(result.data.silver))
+    ) {
+      throw new Error("Gold rates unavailable");
+    }
+
+    goldData = result.data;
+
+    const cards = document.querySelectorAll("main > .grid > .card");
+
+    cards[0].querySelector(".price").textContent =
+      formatPrice(goldData.gold22);
+
+    cards[1].querySelector(".price").textContent =
+      formatPrice(goldData.gold24);
+
+    cards[2].querySelector(".price").textContent =
+      formatPrice(goldData.silver);
+
+    cards[3].querySelector(".price").textContent =
+      formatPrice(goldData.gold22Pavan);
+
+    const dateText = result.date || "Date unavailable";
+
+    cards[0].querySelectorAll("small")[1].textContent =
+      "IBJA benchmark · " + dateText;
+
+    cards[1].querySelectorAll("small")[1].textContent =
+      "IBJA benchmark · " + dateText;
+
+    cards[2].querySelectorAll("small")[1].textContent =
+      "IBJA benchmark · " + dateText;
+
+    cards[3].querySelectorAll("small")[1].textContent =
+      "8 grams · " + dateText;
+
+    updateStatus();
+
+  } catch (error) {
+    goldData = null;
+
+    document.querySelectorAll("main > .grid > .card .price")
+      .forEach((price, index) => {
+        if (index < 4) price.textContent = "—";
+      });
+
+    status.textContent = tamil
+      ? "தங்க விலை தரவு கிடைக்கவில்லை"
+      : "GOLD DATA UNAVAILABLE";
+
+    console.error(error);
+  }
+}
+
+function choosePeriod(btn, period) {
+  currentPeriod = period;
+
+  document.querySelectorAll(".period button")
+    .forEach(button => button.classList.remove("active"));
+
+  btn.classList.add("active");
+
+  document.getElementById("selected").textContent =
+    (tamil ? "தேர்ந்தெடுத்த காலம்: " : "Selected period: ") + period;
+}
+
+fetchGoldData();
+setInterval(fetchGoldData, 30 * 60 * 1000);
 </script>
+
 </body>
 </html>

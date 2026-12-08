@@ -1,12 +1,11 @@
 
 export async function onRequest() {
   try {
-    const [bullionRes, xauRes, fxRes, comexRes] =
+    const [bullionRes, xauRes, fxRes] =
       await Promise.allSettled([
         fetch("https://api.dharun.dev/v1/bullion"),
         fetch("https://api.gold-api.com/price/XAU"),
-        fetch("https://api.frankfurter.dev/v2/rate/USD/INR"),
-        fetch("https://api.goldprice.dev/v1/futures/XAU")
+        fetch("https://api.frankfurter.dev/v2/rate/USD/INR")
       ]);
 
     // INDIA GOLD DATA
@@ -41,12 +40,6 @@ export async function onRequest() {
     let usdInr = null;
     let fxDate = null;
 
-    let comexGold = null;
-    let comexMonth = null;
-    let comexTime = null;
-    let comexDelayed = null;
-    let comexDebug = null;
-
     // XAU / USD
     if (
       xauRes.status === "fulfilled" &&
@@ -78,43 +71,6 @@ export async function onRequest() {
       }
     }
 
-    // COMEX DEBUG
-    if (comexRes.status === "fulfilled") {
-      const raw = await comexRes.value.text();
-
-      let comex;
-
-      try {
-        comex = JSON.parse(raw);
-
-        comexDebug = {
-          httpStatus: comexRes.value.status,
-          ok: comexRes.value.ok,
-          response: comex
-        };
-
-        if (
-          comex.price != null &&
-          Number.isFinite(Number(comex.price))
-        ) {
-          comexGold = Number(comex.price);
-          comexMonth = comex.contract_month ?? null;
-          comexTime = comex.timestamp ?? null;
-          comexDelayed = comex.delayed_minutes ?? null;
-        }
-      } catch {
-        comexDebug = {
-          httpStatus: comexRes.value.status,
-          ok: comexRes.value.ok,
-          response: raw.slice(0, 500)
-        };
-      }
-    } else {
-      comexDebug = {
-        error: String(comexRes.reason)
-      };
-    }
-
     // FINAL RESPONSE
     return new Response(JSON.stringify({
       project: "SNP GOLD ANALYSISR",
@@ -123,7 +79,7 @@ export async function onRequest() {
       date: bullion.data?.date ?? null,
       session: "PM",
 
-      comexDebug,
+      comexStatus: "PAUSED_QUOTA",
 
       data: {
         gold22: Number(gold22.perGram),
@@ -133,10 +89,11 @@ export async function onRequest() {
         xauUsd,
         usdInr,
         fxDate,
-        comexGold,
-        comexMonth,
-        comexTime,
-        comexDelayed
+
+        comexGold: null,
+        comexMonth: null,
+        comexTime: null,
+        comexDelayed: null
       }
     }), {
       headers: {

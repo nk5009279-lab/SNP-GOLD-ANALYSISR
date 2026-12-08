@@ -54,8 +54,36 @@ export async function onRequest() {
       }
     }
 
-    if (comexRes.status === "fulfilled" && comexRes.value.ok) {
-      const comex = await comexRes.value.json();
+    
+let comexDebug = null;
+
+if (comexRes.status === "fulfilled") {
+  const raw = await comexRes.value.text();
+
+  try {
+    const comex = JSON.parse(raw);
+
+    comexDebug = {
+      httpStatus: comexRes.value.status,
+      response: comex
+    };
+
+    if (Number.isFinite(Number(comex.price))) {
+      comexGold = Number(comex.price);
+      comexMonth = comex.contract_month ?? null;
+      comexTime = comex.timestamp ?? null;
+      comexDelayed = comex.delayed_minutes ?? 15;
+    }
+  } catch {
+    comexDebug = {
+      httpStatus: comexRes.value.status,
+      response: raw.slice(0, 400)
+    };
+  }
+} else {
+  comexDebug = { error: "COMEX request failed" };
+}
+
 
       if (Number.isFinite(Number(comex.price))) {
         comexGold = Number(comex.price);
@@ -71,6 +99,7 @@ export async function onRequest() {
       live: false,
       date: bullion.data?.date ?? null,
       session: "PM",
+      comexDebug,
       data: {
         gold22: Number(gold22.perGram),
         gold24: Number(gold24.perGram),

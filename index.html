@@ -211,6 +211,93 @@ setInterval(fetchXauSpot,30 * 1000);
 // India gold, silver and USD/INR refresh every 30 minutes
 setInterval(fetchGoldData,30 * 60 * 1000);
 
+
+let goldHistoryChart = null;
+
+async function loadHistory(range, btn) {
+  const status = document.getElementById("historyStatus");
+  const canvas = document.getElementById("goldHistoryChart");
+
+  status.textContent = "Loading historical data...";
+
+  document.querySelectorAll("#historyPeriods button")
+    .forEach(button => button.classList.remove("active"));
+
+  if (btn) btn.classList.add("active");
+
+  try {
+    const url =
+      `https://standardbullion.com/api/v1/market/history?metal=XAU&range=${range}`;
+
+    const response = await fetch(url);
+
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+
+    const result = await response.json();
+
+    if (!Array.isArray(result.points) || !result.points.length) {
+      throw new Error("Historical data unavailable");
+    }
+
+    const labels = result.points.map(point => {
+      let date = point.t;
+
+      if (typeof date === "number" && date < 1000000000000) {
+        date *= 1000;
+      }
+
+      return new Date(date).toLocaleDateString();
+    });
+
+    const prices = result.points.map(point => Number(point.price));
+
+    if (goldHistoryChart) {
+      goldHistoryChart.destroy();
+    }
+
+    goldHistoryChart = new Chart(canvas, {
+      type: "line",
+      data: {
+        labels,
+        datasets: [{
+          label: "Gold XAU/USD",
+          data: prices,
+          borderColor: "#d8ad52",
+          backgroundColor: "rgba(216,173,82,0.12)",
+          fill: true,
+          tension: 0.25,
+          pointRadius: 0
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: true }
+        },
+        scales: {
+          x: {
+            ticks: { color: "#9ba3b0", maxTicksLimit: 6 }
+          },
+          y: {
+            ticks: { color: "#9ba3b0" }
+          }
+        }
+      }
+    });
+
+    status.textContent =
+      `${prices.length} historical data points · ${range}`;
+
+  } catch (error) {
+    status.textContent = "Chart loading failed: " + error.message;
+  }
+}
+
+loadHistory("24h", document.querySelector("#historyPeriods button"));
+      
 </script>
 </body>
 </html>

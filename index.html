@@ -197,6 +197,26 @@ async function fetchGoldData() {
 
     cards[3].querySelector(".price").textContent =
       formatPrice(goldData.gold22Pavan);
+    
+cards[4].querySelector(".price").textContent =
+  goldData.xauUsd == null
+    ? "—"
+    : "$" + Number(goldData.xauUsd).toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+
+cards[5].querySelector(".price").textContent =
+  goldData.usdInr == null
+    ? "—"
+    : "₹" + Number(goldData.usdInr).toFixed(2);
+
+cards[4].querySelectorAll("small")[1].textContent =
+  "Gold Spot · USD / Troy Ounce";
+
+cards[5].querySelectorAll("small")[1].textContent =
+  "Reference Rate · " + (goldData.fxDate || "Date unavailable");
+
 
     const dateText = result.date || "Date unavailable";
 

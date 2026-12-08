@@ -1,31 +1,28 @@
 
 export async function onRequest() {
   try {
-    const [bullionResponse, xauResponse, fxResponse] =
+    const [bullionRes, xauRes, fxRes, comexRes] =
       await Promise.allSettled([
         fetch("https://api.dharun.dev/v1/bullion"),
         fetch("https://api.gold-api.com/price/XAU"),
-        fetch("https://api.frankfurter.dev/v2/rate/USD/INR")
+        fetch("https://api.frankfurter.dev/v2/rate/USD/INR"),
+        fetch("https://api.goldprice.dev/v1/futures/XAU")
       ]);
 
-    if (
-      bullionResponse.status !== "fulfilled" ||
-      !bullionResponse.value.ok
-    ) {
+    if (bullionRes.status !== "fulfilled" ||
+        !bullionRes.value.ok) {
       throw new Error("India gold API unavailable");
     }
 
-    const bullion = await bullionResponse.value.json();
+    const bullion = await bullionRes.value.json();
     const rates = bullion.data?.rates ?? bullion.rates ?? [];
 
     const gold22 = rates.find(
       r => r.metal === "gold" && r.karat === "22K"
     );
-
     const gold24 = rates.find(
       r => r.metal === "gold" && r.karat === "24K"
     );
-
     const silver = rates.find(
       r => r.metal === "silver" && r.purity === "999"
     );
@@ -35,42 +32,42 @@ export async function onRequest() {
     }
 
     let xauUsd = null;
-    let xauUpdatedAt = null;
     let usdInr = null;
+    let comexGold = null;
+    let comexMonth = null;
+    let comexTime = null;
+    let comexDelayed = null;
     let fxDate = null;
 
-    if (
-      xauResponse.status === "fulfilled" &&
-      xauResponse.value.ok
-    ) {
-      const xau = await xauResponse.value.json();
-
+    if (xauRes.status === "fulfilled" && xauRes.value.ok) {
+      const xau = await xauRes.value.json();
       if (Number.isFinite(Number(xau.price))) {
         xauUsd = Number(xau.price);
-        xauUpdatedAt = xau.updatedAt ?? null;
       }
     }
 
-    if (
-      fxResponse.status === "fulfilled" &&
-      fxResponse.value.ok
-    ) {
-      const fx = await fxResponse.value.json();
-
+    if (fxRes.status === "fulfilled" && fxRes.value.ok) {
+      const fx = await fxRes.value.json();
       if (Number.isFinite(Number(fx.rate))) {
         usdInr = Number(fx.rate);
         fxDate = fx.date ?? null;
       }
     }
 
+    if (comexRes.status === "fulfilled" && comexRes.value.ok) {
+      const comex = await comexRes.value.json();
+
+      if (Number.isFinite(Number(comex.price))) {
+        comexGold = Number(comex.price);
+        comexMonth = comex.contract_month ?? null;
+        comexTime = comex.timestamp ?? null;
+        comexDelayed = comex.delayed_minutes ?? 15;
+      }
+    }
+
     return new Response(JSON.stringify({
       project: "SNP GOLD ANALYSISR",
       status: "API_CONNECTED",
-      source: {
-        indiaGold: "IBJA benchmark via India API",
-        internationalGold: "Gold API",
-        currency: "Frankfurter"
-      },
       live: false,
       date: bullion.data?.date ?? null,
       session: "PM",
@@ -80,9 +77,12 @@ export async function onRequest() {
         silver: Number(silver.perGram),
         gold22Pavan: Number(gold22.perGram) * 8,
         xauUsd,
-        xauUpdatedAt,
         usdInr,
-        fxDate
+        fxDate,
+        comexGold,
+        comexMonth,
+        comexTime,
+        comexDelayed
       }
     }), {
       headers: {
@@ -99,10 +99,7 @@ export async function onRequest() {
       live: false
     }), {
       status: 502,
-      headers: {
-        "Content-Type": "application/json",
-        "Cache-Control": "no-store"
-      }
+      headers: { "Content-Type": "application/json" }
     });
   }
 }

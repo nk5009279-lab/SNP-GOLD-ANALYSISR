@@ -1,14 +1,36 @@
 
 export async function onRequest() {
+  const jsonHeaders = {
+    "Content-Type": "application/json",
+    "Cache-Control": "no-store"
+  };
+
+  function validPrice(value) {
+    const n = Number(value);
+    return value !== null &&
+      value !== undefined &&
+      value !== "" &&
+      Number.isFinite(n) &&
+      n > 0
+      ? n
+      : null;
+  }
+
   try {
     const [bullionRes, xauRes, fxRes] =
       await Promise.allSettled([
-        fetch("https://api.dharun.dev/v1/bullion"),
-        fetch("https://api.gold-api.com/price/XAU"),
-        fetch("https://api.frankfurter.dev/v2/rate/USD/INR")
+        fetch("https://api.dharun.dev/v1/bullion", {
+          cache: "no-store"
+        }),
+        fetch("https://api.gold-api.com/price/XAU", {
+          cache: "no-store"
+        }),
+        fetch("https://api.frankfurter.dev/v2/rate/USD/INR", {
+          cache: "no-store"
+        })
       ]);
 
-    // INDIA GOLD DATA
+    // INDIA BULLION DATA
     if (
       bullionRes.status !== "fulfilled" ||
       !bullionRes.value.ok
@@ -19,87 +41,96 @@ export async function onRequest() {
     const bullion = await bullionRes.value.json();
     const rates = bullion.data?.rates ?? bullion.rates ?? [];
 
-    const gold22 = rates.find(
+    if (!Array.isArray(rates)) {
+      throw new Error("Invalid bullion API response");
+    }
+
+    const gold22Row = rates.find(
       r => r.metal === "gold" && r.karat === "22K"
     );
 
-    const gold24 = rates.find(
+    const gold24Row = rates.find(
       r => r.metal === "gold" && r.karat === "24K"
     );
 
-    const silver = rates.find(
+    const silverRow = rates.find(
       r => r.metal === "silver" && r.purity === "999"
     );
 
-    if (!gold22 || !gold24 || !silver) {
-      throw new Error("India gold rates unavailable");
+    const gold22 = validPrice(gold22Row?.perGram);
+    const gold24 = validPrice(gold24Row?.perGram);
+    const silver = validPrice(silverRow?.perGram);
+
+    if (gold22 === null || gold24 === null || silver === null) {
+      throw new Error("Invalid or missing India gold prices");
     }
 
-    // OTHER DATA
-    let xauUsd = null;
-    let usdInr = null;
-    let fxDate = null;
-
     // XAU / USD
+    let xauUsd = null;
+
     if (
       xauRes.status === "fulfilled" &&
       xauRes.value.ok
     ) {
-      const xau = await xauRes.value.json();
-
-      if (
-        xau.price != null &&
-        Number.isFinite(Number(xau.price))
-      ) {
-        xauUsd = Number(xau.price);
+      try {
+        const xau = await xauRes.value.json();
+        xauUsd = validPrice(xau.price);
+      } catch {
+        xauUsd = null;
       }
     }
 
     // USD / INR
+    let usdInr = null;
+    let fxDate = null;
+
     if (
       fxRes.status === "fulfilled" &&
       fxRes.value.ok
     ) {
-      const fx = await fxRes.value.json();
-
-      if (
-        fx.rate != null &&
-        Number.isFinite(Number(fx.rate))
-      ) {
-        usdInr = Number(fx.rate);
-        fxDate = fx.date ?? null;
+      try {
+        const fx = await fxRes.value.json();
+        usdInr = validPrice(fx.rate);
+        fxDate = usdInr !== null ? fx.date ?? null : null;
+      } catch {
+        usdInr = null;
       }
     }
 
-    // FINAL RESPONSE
     return new Response(JSON.stringify({
       project: "SNP GOLD ANALYSISR",
       status: "API_CONNECTED",
+      dataStatus:
+        xauUsd !== null && usdInr !== null
+          ? "ALL_SOURCES_OK"
+          : "PARTIAL_DATA",
       live: false,
       date: bullion.data?.date ?? null,
       session: "PM",
-
       comexStatus: "PAUSED_QUOTA",
 
+      sourceStatus: {
+        indiaBullion: "OK",
+        xauUsd: xauUsd !== null ? "OK" : "UNAVAILABLE",
+        usdInr: usdInr !== null ? "OK" : "UNAVAILABLE",
+        comex: "PAUSED_QUOTA"
+      },
+
       data: {
-        gold22: Number(gold22.perGram),
-        gold24: Number(gold24.perGram),
-        silver: Number(silver.perGram),
-        gold22Pavan: Number(gold22.perGram) * 8,
+        gold22,
+        gold24,
+        silver,
+        gold22Pavan: gold22 * 8,
         xauUsd,
         usdInr,
         fxDate,
-
         comexGold: null,
         comexMonth: null,
         comexTime: null,
         comexDelayed: null
       }
     }), {
-      headers: {
-        "Content-Type": "application/json",
-        "Cache-Control": "no-store"
-      }
+      headers: jsonHeaders
     });
 
   } catch (error) {
@@ -110,10 +141,7 @@ export async function onRequest() {
       live: false
     }), {
       status: 502,
-      headers: {
-        "Content-Type": "application/json",
-        "Cache-Control": "no-store"
-      }
+      headers: jsonHeaders
     });
   }
 }

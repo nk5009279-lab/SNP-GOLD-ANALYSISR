@@ -141,7 +141,57 @@ function money(value, digits=2) {
   return "₹" + n.toLocaleString("en-IN", {minimumFractionDigits:digits, maximumFractionDigits:digits});
 }
 function setText(id, value) { const el=$(id); if(el) el.textContent=value; }
+async function loadGoldNews() {
+  const box = $("goldNewsList");
+  const sentiment = $("newsSentiment");
 
+  box.textContent = "Loading gold news...";
+
+  try {
+    const query = 'gold OR bullion OR XAU';
+    const url = "https://api.gdeltproject.org/api/v2/doc/doc?" +
+      new URLSearchParams({
+        query,
+        mode: "artlist",
+        format: "json",
+        maxrecords: "5",
+        timespan: "24h",
+        sort: "datedesc"
+      });
+
+    const response = await fetch(url);
+
+    if (!response.ok) throw new Error("News API unavailable");
+
+    const result = await response.json();
+    const articles = result.articles || [];
+
+    box.replaceChildren();
+
+    if (!articles.length) {
+      box.textContent = "No recent gold news available.";
+      sentiment.textContent = "News unavailable";
+      return;
+    }
+
+    sentiment.textContent = "News Feed Connected · Sentiment Pending";
+
+    articles.forEach(article => {
+      const link = document.createElement("a");
+      link.href = article.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = article.title || "Gold news article";
+      link.style.display = "block";
+      link.style.marginTop = "8px";
+      box.appendChild(link);
+    });
+
+  } catch (error) {
+    box.textContent = "Gold news temporarily unavailable.";
+    sentiment.textContent = "News unavailable";
+  }
+}
 async function fetchGoldData() {
   try {
     const response = await fetch("/api/gold", {cache:"no-store"});

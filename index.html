@@ -267,6 +267,7 @@ async function loadHistory(range) {
     });
     const prices = result.points.map(p => Number(p.price));
     if (prices.some(v => !Number.isFinite(v))) throw new Error("Invalid price data");
+    updateIndicators(prices);
     if (goldHistoryChart) goldHistoryChart.destroy();
     const ctx = $("goldHistoryChart").getContext("2d");
     goldHistoryChart = new Chart(ctx, {

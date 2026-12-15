@@ -91,7 +91,13 @@ a{color:var(--gold)}
     <div class="grid2">
       <div class="card"><div class="metric">MCX Gold</div><div class="value" id="mcxValue">Unavailable</div><div class="small">Live MCX feed not connected</div></div>
       <div class="card"><div class="metric">COMEX Gold</div><div class="value" id="comexValue">Paused</div><div class="small">Previous free API quota was exceeded. No substitute value is shown.</div></div>
-      <div class="card"><div class="metric">Technical Indicators</div><div class="value">Pending</div><div class="small">RSI / MACD / EMA require a validated market series.</div></div>
+      <div class="card">
+  <div class="metric">Technical Indicators</div>
+  <div class="value" id="indicatorSignal">Waiting</div>
+  <div class="small" id="rsiValue">RSI (14): —</div>
+  <div class="small" id="macdValue">MACD: —</div>
+  <div class="small" id="emaValue">EMA (20): —</div>
+      </div>
       <div class="card"><div class="metric">Fundamental & News</div><div class="value">Pending</div><div class="small">Economic calendar, USD, rates and verified news feed are not connected.</div></div>
     </div>
   </section>

@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,45 +7,121 @@
 <meta name="theme-color" content="#090b10">
 <title>SNP GOLD ANALYSISR</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
 <style>
-:root{--bg:#090b10;--panel:#141820;--panel2:#1b202b;--text:#f5f5f5;--muted:#9ba3b0;--gold:#d8ad52;--line:#2b303b;--green:#42c58a;--red:#f07878}
+:root{
+  --bg:#090b10;
+  --panel:#141820;
+  --panel2:#1b202b;
+  --text:#f5f5f5;
+  --muted:#9ba3b0;
+  --gold:#d8ad52;
+  --line:#2b303b;
+  --green:#42c58a;
+  --red:#f07878;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif}
-body.light{--bg:#f3f5f8;--panel:#fff;--panel2:#eef1f5;--text:#171a20;--muted:#667080;--line:#dce1e8;--gold:#9a6a12}
-header{padding:18px 16px;background:linear-gradient(120deg,#17130b,#252016);border-bottom:1px solid #5c4823}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Arial,Helvetica,sans-serif;
+}
+body.light{
+  --bg:#f3f5f8;--panel:#fff;--panel2:#eef1f5;
+  --text:#171a20;--muted:#667080;--gold:#9a6a12;
+  --line:#dce1e8;
+}
+header{
+  padding:18px 16px;
+  background:linear-gradient(120deg,#17130b,#252016);
+  border-bottom:1px solid #5c4823;
+}
 .brand{font-weight:800;font-size:22px;letter-spacing:1px;color:#f1cf7a}
-.brand small{display:block;font-size:11px;letter-spacing:2px;color:#d2c5a4;margin-top:5px}
-.topline{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px}
-button,select{font:inherit}
-.control{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:9px 12px;border-radius:9px}
+.brand small{
+  display:block;font-size:11px;letter-spacing:2px;
+  color:#d2c5a4;margin-top:5px;
+}
+.topline{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:8px;flex-wrap:wrap;margin-top:14px;
+}
+button{font:inherit;cursor:pointer}
+.control{
+  border:1px solid var(--line);background:var(--panel2);
+  color:var(--text);padding:9px 12px;border-radius:9px;
+}
 main{max-width:1100px;margin:auto;padding:16px}
 h1{font-size:23px;margin:6px 0}
 h2{font-size:18px;margin:0 0 8px}
+h3{font-size:14px;margin:0 0 10px}
 .sub,.muted{color:var(--muted);font-size:13px}
-.section{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px;margin:15px 0}
-.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
-.card{background:var(--panel2);border:1px solid var(--line);padding:14px;border-radius:12px;min-width:0}
+.section{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:15px;padding:16px;margin:15px 0;
+}
+.cards{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;margin-top:14px;
+}
+.card{
+  background:var(--panel2);border:1px solid var(--line);
+  padding:14px;border-radius:12px;min-width:0;
+}
 .metric{font-size:12px;color:var(--muted);margin-bottom:9px}
-.value{font-size:clamp(17px,4vw,24px);font-weight:700;overflow-wrap:anywhere}
+.value{
+  font-size:clamp(17px,4vw,24px);font-weight:700;
+  overflow-wrap:anywhere;
+}
 .gold{color:var(--gold)}
-.small{font-size:11px;color:var(--muted);margin-top:7px}
-.status{display:inline-block;padding:5px 9px;border-radius:20px;background:#42351b;color:#f1cf7a;font-size:11px}
+.small{font-size:11px;color:var(--muted);margin-top:7px;line-height:1.5}
+.status{
+  display:inline-block;padding:5px 9px;border-radius:20px;
+  background:#42351b;color:#f1cf7a;font-size:11px;
+}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .period{display:flex;gap:6px;flex-wrap:wrap;margin:13px 0}
-.period button{background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:7px 12px;border-radius:8px;font-size:12px}
-.period button.active{background:var(--gold);color:#17130b;border-color:var(--gold);font-weight:bold}
-.chart-frame{height:320px;position:relative;background:var(--panel2);border-radius:10px;padding:10px}
-#historyStatus{margin:9px 0 0}
-.note{padding:12px;border-left:3px solid var(--gold);background:var(--panel2);border-radius:8px;color:var(--muted);font-size:13px;line-height:1.5}
+.period button{
+  background:var(--panel2);border:1px solid var(--line);
+  color:var(--text);padding:7px 12px;border-radius:8px;font-size:12px;
+}
+.period button.active{
+  background:var(--gold);color:#17130b;
+  border-color:var(--gold);font-weight:bold;
+}
+.chart-frame{
+  height:320px;position:relative;background:var(--panel2);
+  border-radius:10px;padding:10px;
+}
+.note{
+  padding:12px;border-left:3px solid var(--gold);
+  background:var(--panel2);border-radius:8px;
+  color:var(--muted);font-size:13px;line-height:1.5;
+}
+.news-list a{
+  display:block;padding:9px 0;border-bottom:1px solid var(--line);
+  color:var(--gold);font-size:12px;line-height:1.5;
+  text-decoration:none;
+}
+.news-list a:hover{text-decoration:underline}
 .footer{text-align:center;color:var(--muted);font-size:12px;padding:22px}
-a{color:var(--gold)}
-@media(max-width:650px){main{padding:11px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}.chart-frame{height:280px}.section{padding:13px}}
+.good{color:var(--green)}
+.bad{color:var(--red)}
+@media(max-width:650px){
+  main{padding:11px}
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid2{grid-template-columns:1fr}
+  .chart-frame{height:280px}
+  .section{padding:13px}
+}
 @media(max-width:360px){.cards{grid-template-columns:1fr}}
 </style>
 </head>
+
 <body>
 <header>
-  <div class="brand">SNP GOLD ANALYSISR<small>GOLD MARKET ANALYSIS & INSIGHTS</small></div>
+  <div class="brand">
+    SNP GOLD ANALYSISR
+    <small>GOLD MARKET ANALYSIS & INSIGHTS</small>
+  </div>
   <div class="topline">
     <span class="status" id="connectionStatus">Connecting to data...</span>
     <div>
@@ -55,140 +132,581 @@ a{color:var(--gold)}
 </header>
 
 <main>
-  <section class="section">
-    <h1 id="dashboardTitle">Gold Market Dashboard</h1>
-    <p class="sub" id="dashboardSubtitle">India benchmark rates and international market references</p>
-    <div class="cards">
-      <div class="card"><div class="metric" id="m22">India Gold · 22K / 1g</div><div class="value gold" id="gold22">—</div><div class="small" id="gold22Note">Loading rate...</div></div>
-      <div class="card"><div class="metric" id="m24">India Gold · 24K / 1g</div><div class="value gold" id="gold24">—</div><div class="small" id="gold24Note">Loading rate...</div></div>
-      <div class="card"><div class="metric" id="msilver">Silver 999 / 1g</div><div class="value" id="silver">—</div><div class="small" id="silverNote">Benchmark reference</div></div>
-      <div class="card"><div class="metric" id="mpavan">22K Gold · 1 Pavan (8g)</div><div class="value gold" id="pavan">—</div><div class="small" id="pavanNote">Calculated from 22K per gram</div></div>
-      <div class="card"><div class="metric">International Gold · XAU/USD</div><div class="value" id="xau">—</div><div class="small" id="xauUpdated">Waiting for spot feed</div></div>
-      <div class="card"><div class="metric">USD / INR</div><div class="value" id="usdInr">—</div><div class="small" id="fxUpdated">Daily reference exchange rate</div></div>
-    </div>
-    <p class="small" id="lastUpdated">Last checked: —</p>
-    <div class="note" id="rateNotice">India prices are benchmark/reference values. Retail jewellery prices may differ; GST and making charges are not included.</div>
-  </section>
 
-  <section class="section">
-    <h2 id="chartHeading">International Gold Historical Chart</h2>
-    <p class="muted">XAU / USD · USD per Troy Ounce</p>
-    <div class="period" id="historyPeriods">
-      <button type="button" data-range="24h" class="active">1D</button>
-      <button type="button" data-range="7d">7D</button>
-      <button type="button" data-range="1m">1M</button>
-      <button type="button" data-range="3m">3M</button>
-      <button type="button" data-range="6m">6M</button>
-      <button type="button" data-range="1y">1Y</button>
-    </div>
-    <div class="chart-frame"><canvas id="goldHistoryChart"></canvas></div>
-    <p class="muted" id="historyStatus">Loading historical data...</p>
-    <p class="small">Historical data by <a href="https://standardbullion.com/market-data" target="_blank" rel="noopener">Standard Bullion</a>.</p>
-  </section>
+<!-- DASHBOARD -->
+<section class="section">
+  <h1 id="dashboardTitle">Gold Market Dashboard</h1>
+  <p class="sub" id="dashboardSubtitle">
+    India benchmark rates and international market references
+  </p>
 
-  <section class="section">
-    <h2 id="analysisHeading">Market Analysis</h2>
-    <div class="grid2">
-      <div class="card"><div class="metric">MCX Gold</div><div class="value" id="mcxValue">Unavailable</div><div class="small">Live MCX feed not connected</div></div>
-      <div class="card"><div class="metric">COMEX Gold</div><div class="value" id="comexValue">Paused</div><div class="small">Previous free API quota was exceeded. No substitute value is shown.</div></div>
-      <div class="card">
-  <div class="card">
-  <div class="metric">Fundamental & News Analysis</div>
-  <div class="value" id="newsSentiment">Waiting</div>
-  <div class="small" id="fundamentalUsd">USD / INR: Waiting</div>
-  <div class="small" id="fundamentalRate">US Interest Rate: Unavailable</div>
-  <div class="small" id="fundamentalInflation">US Inflation: Unavailable</div>
-  <div class="small" id="centralBankGold">Central Bank Gold Buying: Unavailable</div>
-  <div class="small" id="goldNewsList">Gold News: Loading...</div>
-</div>
-  <div class="value" id="indicatorSignal">Waiting</div>
-  <div class="small" id="rsiValue">RSI (14): —</div>
-  <div class="small" id="macdValue">MACD: —</div>
-  <div class="small" id="emaValue">EMA (20): —</div>
+  <div class="cards">
+    <div class="card">
+      <div class="metric" id="m22">India Gold · 22K / 1g</div>
+      <div class="value gold" id="gold22">—</div>
+      <div class="small" id="gold22Note">Loading rate...</div>
+    </div>
+
+    <div class="card">
+      <div class="metric" id="m24">India Gold · 24K / 1g</div>
+      <div class="value gold" id="gold24">—</div>
+      <div class="small" id="gold24Note">Loading rate...</div>
+    </div>
+
+    <div class="card">
+      <div class="metric" id="msilver">Silver 999 / 1g</div>
+      <div class="value" id="silver">—</div>
+      <div class="small" id="silverNote">Benchmark reference</div>
+    </div>
+
+    <div class="card">
+      <div class="metric" id="mpavan">22K Gold · 1 Pavan (8g)</div>
+      <div class="value gold" id="pavan">—</div>
+      <div class="small" id="pavanNote">Calculated from 22K per gram</div>
+    </div>
+
+    <div class="card">
+      <div class="metric">International Gold · XAU/USD</div>
+      <div class="value" id="xau">—</div>
+      <div class="small" id="xauUpdated">Waiting for spot feed</div>
+    </div>
+
+    <div class="card">
+      <div class="metric">USD / INR</div>
+      <div class="value" id="usdInr">—</div>
+      <div class="small" id="fxUpdated">Daily reference exchange rate</div>
+    </div>
+  </div>
+
+  <p class="small" id="lastUpdated">Last checked: —</p>
+  <div class="note" id="rateNotice">
+    India prices are benchmark/reference values. Retail jewellery prices may differ; GST and making charges are not included.
+  </div>
+</section>
+
+<!-- HISTORICAL CHART -->
+<section class="section">
+  <h2 id="chartHeading">International Gold Historical Chart</h2>
+  <p class="muted">XAU / USD · USD per Troy Ounce</p>
+
+  <div class="period" id="historyPeriods">
+    <button type="button" data-range="24h" class="active">1D</button>
+    <button type="button" data-range="7d">7D</button>
+    <button type="button" data-range="1m">1M</button>
+    <button type="button" data-range="3m">3M</button>
+    <button type="button" data-range="6m">6M</button>
+    <button type="button" data-range="1y">1Y</button>
+  </div>
+
+  <div class="chart-frame">
+    <canvas id="goldHistoryChart"></canvas>
+  </div>
+
+  <p class="muted" id="historyStatus">Loading historical data...</p>
+  <p class="small">
+    Historical data by
+    <a href="https://standardbullion.com/market-data" target="_blank" rel="noopener">
+      Standard Bullion
+    </a>.
+  </p>
+</section>
+
+<!-- MARKET ANALYSIS -->
+<section class="section">
+  <h2 id="analysisHeading">Market Analysis</h2>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="metric">MCX Gold</div>
+      <div class="value" id="mcxValue">Unavailable</div>
+      <div class="small" id="mcxNote">Live MCX feed not connected.</div>
+    </div>
+
+    <div class="card">
+      <div class="metric">COMEX Gold</div>
+      <div class="value" id="comexValue">Paused</div>
+      <div class="small" id="comexNote">
+        Previous free API quota was exceeded. No substitute value is shown.
       </div>
-      <div class="card"><div class="metric">Fundamental & News</div><div class="value">Pending</div><div class="small">Economic calendar, USD, rates and verified news feed are not connected.</div></div>
     </div>
-  </section>
 
-  <section class="section">
-    <h2 id="predictionHeading">AI Gold Prediction</h2>
-    <p class="muted" id="predictionText">Prediction is disabled until sufficient verified historical data and a validated model are available. No estimated direction or probability is fabricated.</p>
-    <div class="period" id="predictionPeriods">
-      <button type="button" class="active" data-period="12h">12H</button>
-      <button type="button" data-period="1d">1D</button>
-      <button type="button" data-period="7d">7D</button>
-      <button type="button" data-period="30d">30D</button>
-      <button type="button" data-period="90d">90D</button>
-      <button type="button" data-period="6m">6M</button>
-      <button type="button" data-period="1y">1Y</button>
+    <!-- TECHNICAL INDICATORS -->
+    <div class="card">
+      <div class="metric" id="technicalTitle">Technical Indicators</div>
+      <div class="value" id="indicatorSignal">Waiting</div>
+      <div class="small" id="rsiValue">RSI (14): —</div>
+      <div class="small" id="macdValue">MACD: —</div>
+      <div class="small" id="emaValue">EMA (20): —</div>
+      <div class="small" id="indicatorNote">
+        Calculated from available historical XAU/USD data. Not a trading recommendation.
+      </div>
     </div>
-    <span class="status">MODEL NOT ACTIVE</span>
-  </section>
-  <div class="footer">SNP GOLD ANALYSISR · Informational market data only · Not investment advice</div>
+
+    <!-- FUNDAMENTAL ANALYSIS -->
+    <div class="card">
+      <div class="metric" id="fundamentalTitle">Fundamental Analysis</div>
+      <div class="value" id="fundamentalStatus">Partial Data</div>
+      <div class="small" id="fundamentalUsd">USD / INR: Waiting</div>
+      <div class="small" id="fundamentalRate">US Interest Rate: Unavailable</div>
+      <div class="small" id="fundamentalInflation">US Inflation: Unavailable</div>
+      <div class="small" id="centralBankGold">Central Bank Gold Buying: Unavailable</div>
+      <div class="small" id="fundamentalNote">
+        Only connected and verified data is displayed.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NEWS -->
+<section class="section">
+  <h2 id="newsHeading">Gold News</h2>
+  <p class="muted" id="newsDescription">
+    Recent gold and bullion news headlines. Headlines are not investment advice.
+  </p>
+
+  <div class="card">
+    <div class="metric" id="newsFeedTitle">News Feed</div>
+    <div class="value" id="newsSentiment">Waiting</div>
+    <div class="small" id="newsStatus">Connecting to news feed...</div>
+    <div class="news-list" id="goldNewsList"></div>
+    <div class="small">
+      News data by
+      <a href="https://www.gdeltproject.org/" target="_blank" rel="noopener">GDELT Project</a>.
+      News headlines do not represent calculated market sentiment.
+    </div>
+  </div>
+</section>
+
+<!-- AI PREDICTION -->
+<section class="section">
+  <h2 id="predictionHeading">AI Gold Prediction</h2>
+  <p class="muted" id="predictionText">
+    Prediction is disabled until sufficient verified historical data and a validated model are available. No estimated direction or probability is fabricated.
+  </p>
+
+  <div class="period" id="predictionPeriods">
+    <button type="button" class="active" data-period="12h">12H</button>
+    <button type="button" data-period="1d">1D</button>
+    <button type="button" data-period="7d">7D</button>
+    <button type="button" data-period="30d">30D</button>
+    <button type="button" data-period="90d">90D</button>
+    <button type="button" data-period="6m">6M</button>
+    <button type="button" data-period="1y">1Y</button>
+  </div>
+
+  <span class="status" id="modelStatus">MODEL NOT ACTIVE</span>
+</section>
+
+<div class="footer">
+  SNP GOLD ANALYSISR · Informational market data only · Not investment advice
+</div>
+
 </main>
 
 <script>
 "use strict";
 
-const $ = (id) => document.getElementById(id);
+const $ = id => document.getElementById(id);
+
 let goldHistoryChart = null;
 let currentLanguage = "en";
 let currentTheme = "dark";
+let currentHistoryRange = "24h";
 
-function money(value, digits=2) {
-  const n = Number(value);
-  if (!Number.isFinite(n)) return "—";
-  return "₹" + n.toLocaleString("en-IN", {minimumFractionDigits:digits, maximumFractionDigits:digits});
+function setText(id, value) {
+  const element = $(id);
+  if (element) element.textContent = value;
 }
-function setText(id, value) { const el=$(id); if(el) el.textContent=value; }
-async function loadGoldNews() {
-  const box = $("goldNewsList");
-  const sentiment = $("newsSentiment");
 
-  box.textContent = "Loading gold news...";
+function validNumber(value) {
+  return value !== null &&
+         value !== undefined &&
+         value !== "" &&
+         Number.isFinite(Number(value)) &&
+         Number(value) > 0;
+}
 
+function money(value) {
+  if (!validNumber(value)) return "—";
+  return "₹" + Number(value).toLocaleString("en-IN", {
+    minimumFractionDigits:2,
+    maximumFractionDigits:2
+  });
+}
+
+function formatUSD(value) {
+  if (!validNumber(value)) return "—";
+  return "$" + Number(value).toLocaleString("en-US", {
+    minimumFractionDigits:2,
+    maximumFractionDigits:2
+  });
+}
+
+/* INDIA AND INTERNATIONAL MARKET DATA */
+async function fetchGoldData() {
   try {
-    const query = 'gold OR bullion OR XAU';
-    const url = "https://api.gdeltproject.org/api/v2/doc/doc?" +
-      new URLSearchParams({
-        query,
-        mode: "artlist",
-        format: "json",
-        maxrecords: "5",
-        timespan: "24h",
-        sort: "datedesc"
-      });
+    const response = await fetch("/api/gold", {
+      cache:"no-store"
+    });
 
-    const response = await fetch(url);
-
-    if (!response.ok) throw new Error("News API unavailable");
+    if (!response.ok) {
+      throw new Error("API HTTP " + response.status);
+    }
 
     const result = await response.json();
-    const articles = result.articles || [];
+    const d = result.data || {};
 
-    box.replaceChildren();
+    setText("gold22", money(d.gold22));
+    setText("gold24", money(d.gold24));
+    setText("silver", money(d.silver));
+    setText("pavan", money(d.gold22Pavan));
+
+    setText("xau", formatUSD(d.xauUsd));
+
+    setText(
+      "usdInr",
+      validNumber(d.usdInr)
+        ? "₹" + Number(d.usdInr).toFixed(2)
+        : "—"
+    );
+
+    setText("gold22Note", "IBJA benchmark reference");
+    setText("gold24Note", "IBJA benchmark reference");
+    setText("silverNote", "999 purity benchmark");
+    setText("pavanNote", "8 × 22K per gram");
+
+    setText(
+      "fxUpdated",
+      d.fxDate ? "Reference date: " + d.fxDate :
+      "Daily reference exchange rate"
+    );
+
+    setText(
+      "xauUpdated",
+      validNumber(d.xauUsd)
+        ? "API spot reference · " + new Date().toLocaleTimeString()
+        : "International spot feed unavailable"
+    );
+
+    setText("lastUpdated", "Last checked: " + new Date().toLocaleString());
+
+    setText(
+      "connectionStatus",
+      result.status === "API_CONNECTED"
+        ? "API CONNECTED · REFERENCE DATA"
+        : "API RESPONSE RECEIVED"
+    );
+
+    setText(
+      "comexValue",
+      d.comexGold == null ? "Paused" : String(d.comexGold)
+    );
+
+    setText(
+      "fundamentalUsd",
+      validNumber(d.usdInr)
+        ? "USD / INR: ₹" + Number(d.usdInr).toFixed(2)
+        : "USD / INR: Unavailable"
+    );
+
+    if (validNumber(d.usdInr)) {
+      setText("fundamentalStatus", "Partial Data");
+    }
+
+    if (result.live === false) {
+      setText(
+        "rateNotice",
+        "Reference/benchmark data only — the API does not confirm this as a live retail jewellery quote. GST and making charges are excluded."
+      );
+    }
+
+  } catch (error) {
+    setText("connectionStatus", "API UNAVAILABLE");
+    setText("lastUpdated", "Could not update: " + error.message);
+
+    ["gold22","gold24","silver","pavan","xau","usdInr"].forEach(id => {
+      setText(id, "—");
+    });
+
+    setText("fundamentalUsd", "USD / INR: Unavailable");
+  }
+}
+
+/* GOLD NEWS */
+async function loadGoldNews() {
+  const box = $("goldNewsList");
+  const status = $("newsStatus");
+  const heading = $("newsSentiment");
+
+  box.replaceChildren();
+  heading.textContent = "Loading";
+  status.textContent = "Connecting to GDELT news feed...";
+
+  try {
+    const params = new URLSearchParams({
+      query:'(gold OR bullion OR XAU)',
+      mode:'artlist',
+      format:'json',
+      maxrecords:'5',
+      timespan:'24h',
+      sort:'datedesc'
+    });
+
+    const url = "https://api.gdeltproject.org/api/v2/doc/doc?" + params;
+
+    const response = await fetch(url, {cache:"no-store"});
+
+    if (!response.ok) {
+      throw new Error("News service HTTP " + response.status);
+    }
+
+    const contentType = response.headers.get("content-type") || "";
+
+    if (!contentType.includes("json")) {
+      throw new Error("News service did not return JSON");
+    }
+
+    const result = await response.json();
+    const articles = Array.isArray(result.articles)
+      ? result.articles
+      : [];
 
     if (!articles.length) {
-      box.textContent = "No recent gold news available.";
-      sentiment.textContent = "News unavailable";
+      heading.textContent = "No recent news";
+      status.textContent = "No matching articles were returned.";
       return;
     }
 
-    sentiment.textContent = "News Feed Connected · Sentiment Pending";
+    let displayed = 0;
 
     articles.forEach(article => {
+      if (!article.title || !article.url) return;
+
+      let parsedUrl;
+
+      try {
+        parsedUrl = new URL(article.url);
+      } catch {
+        return;
+      }
+
+      if (parsedUrl.protocol !== "https:" &&
+          parsedUrl.protocol !== "http:") return;
+
       const link = document.createElement("a");
-      link.href = article.url;
+      link.href = parsedUrl.href;
       link.target = "_blank";
       link.rel = "noopener noreferrer";
-      link.textContent = article.title || "Gold news article";
-      link.style.display = "block";
-      link.style.marginTop = "8px";
+      link.textContent = article.title;
+
       box.appendChild(link);
+      displayed++;
     });
 
+    if (!displayed) {
+      heading.textContent = "No recent news";
+      status.textContent = "No valid article links were returned.";
+      return;
+    }
+
+    heading.textContent = "News Feed Connected";
+    status.textContent =
+      displayed + " recent headlines · Last 24 hours";
+
   } catch (error) {
-    box.textContent = "Gold news temporarily unavailable.";
+    heading.textContent = "News unavailable";
+    status.textContent =
+      "News service could not be reached. Please try again later.";
+  }
+}
+
+/* TECHNICAL INDICATORS */
+function calculateEMA(values, period) {
+  if (values.length < period) return null;
+
+  const multiplier = 2 / (period + 1);
+
+  let ema = values.slice(0, period)
+    .reduce((a, b) => a + b, 0) / period;
+
+  for (let i = period; i < values.length; i++) {
+    ema = (values[i] - ema) * multiplier + ema;
+  }
+
+  return ema;
+}
+
+function calculateRSI(values, period = 14) {
+  if (values.length <= period) return null;
+
+  let gains = 0;
+  let losses = 0;
+
+  for (let i = 1; i <= period; i++) {
+    const change = values[i] - values[i - 1];
+
+    if (change > 0) gains += change;
+    else losses -= change;
+  }
+
+  let avgGain = gains / period;
+  let avgLoss = losses / period;
+
+  for (let i = period + 1; i < values.length; i++) {
+    const change = values[i] - values[i - 1];
+
+    avgGain =
+      (avgGain * (period - 1) + Math.max(change, 0)) / period;
+
+    avgLoss =
+      (avgLoss * (period - 1) + Math.max(-change, 0)) / period;
+  }
+
+  if (avgLoss === 0) {
+    return avgGain === 0 ? 50 : 100;
+  }
+
+  const rs = avgGain / avgLoss;
+  return 100 - (100 / (1 + rs));
+}
+
+function updateIndicators(prices) {
+  if (!Array.isArray(prices) ||
+      prices.length < 35 ||
+      prices.some(p => !Number.isFinite(p))) {
+
+    setText("indicatorSignal", "Insufficient History");
+    setText("rsiValue", "RSI (14): —");
+    setText("macdValue", "MACD: —");
+    setText("emaValue", "EMA (20): —");
+    return;
+  }
+
+  const rsi = calculateRSI(prices);
+  const ema20 = calculateEMA(prices, 20);
+  const ema12 = calculateEMA(prices, 12);
+  const ema26 = calculateEMA(prices, 26);
+
+  if (rsi === null || ema20 === null ||
+      ema12 === null || ema26 === null) {
+    setText("indicatorSignal", "Insufficient History");
+    return;
+  }
+
+  const macd = ema12 - ema26;
+
+  const macdSeries = [];
+
+  for (let i = 25; i < prices.length; i++) {
+    const slice = prices.slice(0, i + 1);
+    const shortEMA = calculateEMA(slice, 12);
+    const longEMA = calculateEMA(slice, 26);
+
+    if (shortEMA !== null && longEMA !== null) {
+      macdSeries.push(shortEMA - longEMA);
+    }
+  }
+
+  const signalLine = calculateEMA(macdSeries, 9);
+
+  setText("rsiValue", "RSI (14): " + rsi.toFixed(2));
+  setText("macdValue", "MACD: " + macd.toFixed(2));
+  setText("emaValue", "EMA (20): $" + ema20.toFixed(2));
+
+  if (signalLine === null) {
+    setText("indicatorSignal", "Insufficient History");
+    return;
+  }
+
+  const latest = prices[prices.length - 1];
+
+  if (rsi >= 50 && macd > signalLine && latest > ema20) {
+    setText("indicatorSignal", "BULLISH");
+  } else if (rsi < 50 && macd < signalLine && latest < ema20) {
+    setText("indicatorSignal", "BEARISH");
+  } else {
+    setText("indicatorSignal", "NEUTRAL");
+  }
+}
+
+/* HISTORICAL GOLD CHART */
+async function loadHistory(range) {
+  currentHistoryRange = range;
+
+  const status = $("historyStatus");
+  status.textContent = "Loading historical data...";
+
+  document.querySelectorAll("#historyPeriods button").forEach(button => {
+    button.classList.toggle("active", button.dataset.range === range);
+  });
+
+  try {
+    const url =
+      "https://standardbullion.com/api/v1/market/history?metal=XAU&range=" +
+      encodeURIComponent(range);
+
+    const response = await fetch(url, {cache:"no-store"});
+
+    if (!response.ok) {
+      throw new Error("HTTP " + response.status);
+    }
+
+    const result = await response.json();
+
+    if (!Array.isArray(result.points) || result.points.length === 0) {
+      throw new Error("No historical points returned");
+    }
+
+    const validPoints = result.points
+      .map(point => ({
+        time:new Date(point.t).getTime(),
+        price:Number(point.price)
+      }))
+      .filter(point =>
+        Number.isFinite(point.time) &&
+        Number.isFinite(point.price) &&
+        point.price > 0
+      )
+      .sort((a,b) => a.time - b.time);
+
+    if (!validPoints.length) {
+      throw new Error("No valid historical prices");
+    }
+
+    const labels = validPoints.map(point =>
+      new Date(point.time).toLocaleString()
+    );
+
+    const prices = validPoints.map(point => point.price);
+
+    updateIndicators(prices);
+
+    if (goldHistoryChart) {
+      goldHistoryChart.destroy();
+      goldHistoryChart = null;
+    }
+
+    const ctx = $("goldHistoryChart").getContext("2d");
+
+    goldHistoryChart = new Chart(ctx, {
+      type:"line",
+      data:{
+        labels,
+        datasets:[{
+          label:"Gold XAU/USD · USD/oz",
+          data:prices,
+          borderColor:"#d8ad52",
+          backgroundColor:"rgba(216,173,82,.12)",
+          fill:true,
+          tension:.2,
+          pointRadius:0,
+          borderWidth:2
+        }]
+      },
+      options:{
+        responsive:true,
+        maintainAspectRatio:false,
+ vailable.";
     sentiment.textContent = "News unavailable";
   }
 }

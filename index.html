@@ -158,7 +158,93 @@ async function fetchGoldData() {
     ["gold22","gold24","silver","pavan","xau","usdInr"].forEach(id=>setText(id,"—"));
   }
 }
+function calculateEMA(values, period) {
+  if (values.length < period) return null;
 
+  const multiplier = 2 / (period + 1);
+  let ema = values.slice(0, period)
+    .reduce((a, b) => a + b, 0) / period;
+
+  for (let i = period; i < values.length; i++) {
+    ema = (values[i] - ema) * multiplier + ema;
+  }
+
+  return ema;
+}
+
+function calculateRSI(values, period = 14) {
+  if (values.length <= period) return null;
+
+  let gains = 0;
+  let losses = 0;
+
+  for (let i = 1; i <= period; i++) {
+    const change = values[i] - values[i - 1];
+    if (change > 0) gains += change;
+    else losses -= change;
+  }
+
+  let avgGain = gains / period;
+  let avgLoss = losses / period;
+
+  for (let i = period + 1; i < values.length; i++) {
+    const change = values[i] - values[i - 1];
+    avgGain = (avgGain * (period - 1) + Math.max(change, 0)) / period;
+    avgLoss = (avgLoss * (period - 1) + Math.max(-change, 0)) / period;
+  }
+
+  if (avgLoss === 0) return 100;
+
+  return 100 - (100 / (1 + avgGain / avgLoss));
+}
+
+function updateIndicators(prices) {
+  const signal = document.getElementById("indicatorSignal");
+  const rsiEl = document.getElementById("rsiValue");
+  const macdEl = document.getElementById("macdValue");
+  const emaEl = document.getElementById("emaValue");
+
+  if (!signal || !rsiEl || !macdEl || !emaEl) return;
+
+  if (prices.length < 35 || prices.some(p => !Number.isFinite(p))) {
+    signal.textContent = "Insufficient History";
+    rsiEl.textContent = "RSI (14): —";
+    macdEl.textContent = "MACD: —";
+    emaEl.textContent = "EMA (20): —";
+    return;
+  }
+
+  const rsi = calculateRSI(prices);
+  const ema20 = calculateEMA(prices, 20);
+
+  const ema12 = calculateEMA(prices, 12);
+  const ema26 = calculateEMA(prices, 26);
+
+  const macd = ema12 - ema26;
+
+  const signalLine = calculateEMA(
+    prices.slice(-35).map((_, i) => {
+      const end = prices.length - 35 + i + 1;
+      return calculateEMA(prices.slice(0, end), 12) -
+             calculateEMA(prices.slice(0, end), 26);
+    }).filter(Number.isFinite),
+    9
+  );
+
+  rsiEl.textContent = `RSI (14): ${rsi.toFixed(2)}`;
+  macdEl.textContent = `MACD: ${macd.toFixed(2)}`;
+  emaEl.textContent = `EMA (20): $${ema20.toFixed(2)}`;
+
+  if (rsi >= 50 && signalLine !== null &&
+      macd > signalLine && prices.at(-1) > ema20) {
+    signal.textContent = "BULLISH";
+  } else if (rsi < 50 && signalLine !== null &&
+      macd < signalLine && prices.at(-1) < ema20) {
+    signal.textContent = "BEARISH";
+  } else {
+    signal.textContent = "NEUTRAL";
+  }
+}
 async function loadHistory(range) {
   const status = $("historyStatus");
   status.textContent = "Loading historical data...";
